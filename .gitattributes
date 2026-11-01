@@ -3,3 +3,4 @@ mvnw text eol=lf
 *.cmd text eol=crlf
 *.woff2 binary
 *.jar binary
+src/main/resources/poker/heads-up.csv text eol=lf
