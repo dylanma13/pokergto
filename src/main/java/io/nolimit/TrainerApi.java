@@ -2,95 +2,37 @@ package io.nolimit;
 
 import static io.nolimit.Settings.STREETS;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import java.nio.charset.StandardCharsets;
-import java.security.Principal;
 import java.security.SecureRandom;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.web.csrf.CsrfToken;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api")
 public class TrainerApi {
-  private final JdbcTemplate db;
-  private final BCryptPasswordEncoder passwords;
-  private final ObjectMapper json;
+  private final ReplayCodec codec;
+  private final TableStudies studies = new TableStudies();
   private final SecureRandom random = new SecureRandom();
   private final Map<Integer, Map<String, Double>> ranges = new ConcurrentHashMap<>();
 
-  TrainerApi(JdbcTemplate db, BCryptPasswordEncoder passwords, ObjectMapper json) {
-    this.db = db;
-    this.passwords = passwords;
-    this.json = json;
+  TrainerApi(ReplayCodec codec) {
+    this.codec = codec;
   }
 
   @ExceptionHandler(IllegalArgumentException.class)
   @ResponseStatus(HttpStatus.BAD_REQUEST)
   public Map<String, String> invalid(IllegalArgumentException ex) {
-    return Map.of("message", ex.getMessage());
+    return Map.of("message", Objects.toString(ex.getMessage(), "Invalid decision."));
   }
 
-  @GetMapping("/session")
-  public Object session(Principal user, CsrfToken token) {
-    return Map.of("user", user == null ? "" : user.getName(), "csrf", token.getToken());
-  }
-
-  record Credentials(String username, String password) {}
-
-  @PostMapping("/register")
-  public Object register(@RequestBody Credentials c) {
-    if (c.username == null || !c.username.matches("[a-z0-9_]{3,24}"))
-      throw new IllegalArgumentException("Use 3–24 letters, numbers or underscores.");
-    if (c.password == null
-        || c.password.length() < 8
-        || c.password.getBytes(StandardCharsets.UTF_8).length > 72)
-      throw new IllegalArgumentException("Use at least 8 characters and at most 72 bytes.");
-    try {
-      db.update(
-          "insert into players(username,password_hash) values (?,?)",
-          c.username,
-          passwords.encode(c.password));
-    } catch (DuplicateKeyException e) {
-      throw new IllegalArgumentException("That name is already taken.");
-    }
-    return Map.of("created", true);
-  }
-
-  private String encode(Object value) {
-    try {
-      return json.writeValueAsString(value);
-    } catch (JsonProcessingException e) {
-      throw new IllegalStateException(e);
-    }
-  }
-
-  private <T> T decode(String value, Class<T> type) {
-    try {
-      return value == null ? null : json.readValue(value, type);
-    } catch (JsonProcessingException e) {
-      throw new IllegalStateException(e);
-    }
-  }
-
-  private Hand current(Principal user, boolean lock) {
-    return decode(
-        db.queryForObject(
-            "select active_hand from players where username=?" + (lock ? " for update" : ""),
-            String.class,
-            user.getName()),
-        Hand.class);
-  }
-
-  private void save(Principal user, Hand h) {
-    db.update("update players set active_hand=? where username=?", encode(h), user.getName());
+  @ExceptionHandler(ReplayCodec.Expired.class)
+  @ResponseStatus(HttpStatus.CONFLICT)
+  public Map<String, String> expired() {
+    return Map.of(
+        "message",
+        "This hand belongs to a different installation. Deal a new spot. Your previous grades are"
+            + " still available.");
   }
 
   record VisibleSeat(
@@ -119,7 +61,13 @@ public class TrainerApi {
       boolean done,
       String result,
       List<String> log,
-      String strength) {}
+      String strength,
+      String draw,
+      String drawDetail,
+      int live,
+      int raises,
+      int contestable,
+      int effective) {}
 
   private View view(Hand h) {
     if (h == null) return null;
@@ -129,10 +77,7 @@ public class TrainerApi {
       var cards = s == hero || (h.showdown && !s.folded) ? Cards.names(s.cards) : List.<String>of();
       seats.add(new VisibleSeat(s.pos, s.profile, s.stack, s.street, s.label, s.folded, cards));
     }
-    String strength =
-        h.round == 0
-            ? Cards.group(hero.cards)
-            : Cards.CLASSES[Cards.score(hero.cards[0], hero.cards[1], h.board()) >>> 20];
+    var draws = HandReading.draws(hero.cards[0], hero.cards[1], h.board());
     return new View(
         h.id,
         h.step,
@@ -150,171 +95,207 @@ public class TrainerApi {
         h.done,
         h.result,
         h.log,
-        strength);
+        HandReading.made(hero.cards, h.board()),
+        draws.label(),
+        draws.detail(),
+        h.live(),
+        h.raises,
+        h.contestable(hero),
+        Math.max(0, h.cap(hero)));
   }
 
-  @GetMapping("/hand")
-  public Object hand(Principal user) {
-    return Collections.singletonMap("hand", view(current(user, false)));
+  static final class Progress {
+    public TableReads reads = new TableReads();
+    public PlayerModel model = new PlayerModel();
+    public DealMixer.Rotation rotation = new DealMixer.Rotation();
+    public long checks;
+  }
+
+  record State(
+      View hand,
+      String token,
+      String progress,
+      Insights.Learning learning,
+      Coach.Report report,
+      Insights.Context context,
+      String group) {}
+
+  record Deal(Settings settings, String progress) {}
+
+  record Move(String token, String progress, String id, int step, String action, int total) {}
+
+  record Replay(String token, String progress, boolean single) {}
+
+  private State state(Hand h, Progress p, Coach.Report report, Insights.Context context) {
+    var m = p.model;
+    long n = Math.max(1, m.observations);
+    var learning =
+        new Insights.Learning(
+            m.observations,
+            m.correct,
+            m.logLoss / n,
+            m.baselineLoss / n,
+            m.confidence(),
+            m.counts,
+            p.reads.summary());
+    return new State(
+        view(h),
+        codec.seal(h),
+        codec.seal(p),
+        learning,
+        report,
+        context,
+        Cards.group(h.seats[h.hero].cards));
+  }
+
+  @PostMapping("/validate")
+  public Settings validate(@RequestBody Settings s) {
+    s.validate();
+    return s;
   }
 
   @PostMapping("/deal")
-  @Transactional
-  public View deal(Principal user, @RequestBody Settings config) {
-    current(user, true);
-    if (config.mode() == null
-        || config.street() == null
-        || config.position() == null
-        || config.profile() == null
-        || config.spot() == null)
-      throw new IllegalArgumentException("Complete the table settings.");
-    double[] stats =
-        db.queryForObject(
-            """
-select count(*), count(case when move_name in ('Raise','Bet') then 1 end),
-count(case when move_name='Fold' then 1 end), count(case when move_name='Check' then 1 end)
-from decisions where username=?
-""",
-            (r, i) ->
-                new double[] {
-                  (r.getLong(2) + 3.0) / (10 + r.getLong(1)),
-                  (r.getLong(3) + 3.0) / (10 + r.getLong(1) - r.getLong(4))
-                },
-            user.getName());
-    Hand h = new Hand(config, random.nextLong(), stats[0], stats[1]);
-    save(user, h);
-    return view(h);
+  public State deal(@RequestBody Deal d) {
+    if (d.settings == null) throw new IllegalArgumentException("Choose a table setup.");
+    Progress p = new Progress();
+    if (d.progress != null) {
+      try {
+        p = codec.open(d.progress, Progress.class);
+      } catch (ReplayCodec.Expired replacedKey) {
+        /* New installation. History remains in the browser. */
+      }
+    }
+    var m = p.model;
+    Hand h =
+        new DealMixer(p.rotation, random.nextLong())
+            .deal(
+                d.settings,
+                m,
+                (m.counts[2] + 3.) / (10 + m.observations),
+                (m.counts[0] + 3.) / (10 + m.observations - p.checks),
+                p.reads);
+    return state(h, p, null, null);
   }
 
-  record Move(String id, int step, String action, int total) {}
+  private Hand decision(Move move) {
+    Hand h = codec.open(move.token, Hand.class);
+    if (h.done
+        || !h.id.equals(move.id)
+        || h.step != move.step
+        || h.turn != h.hero
+        || move.action == null)
+      throw new IllegalArgumentException("This decision has changed. Refresh to resume.");
+    return h;
+  }
 
   @PostMapping("/act")
-  @Transactional
-  public Object act(Principal user, @RequestBody Move move) {
-    Hand h = current(user, true);
-    if (h == null || !h.id.equals(move.id) || h.step != move.step || h.done)
-      throw new IllegalArgumentException("This decision has changed. Refresh to resume.");
-    var hero = h.seats[h.hero];
-    int street = h.round;
-    String snapshot = encode(h);
+  public State act(@RequestBody Move move) {
+    Hand h = decision(move);
+    Progress p = codec.open(move.progress, Progress.class);
+    h.model = p.model;
+    h.reads = p.reads;
     var report = Coach.grade(h, move.action, move.total);
+    var context = Insights.Context.capture(h, report);
+    if (!h.replay && !h.settings.pushFold()) {
+      p.reads.observe(h, move.action, move.total);
+      h.model.observe(h, move.action);
+      if ("Check".equals(move.action)) p.checks++;
+    }
+    // Use updated, smoothed behavior immediately for the rest of the hand.
+    h.aggression = (p.model.counts[2] + 3.) / (10 + p.model.observations);
+    h.foldRate = (p.model.counts[0] + 3.) / (10 + p.model.observations - p.checks);
     h.act(move.action, move.total);
     if (h.settings.mode().equals("Hand")) h.advance();
     else {
       h.done = true;
       h.result = "Drill complete";
     }
-    db.update(
-        """
-insert into decisions(username,played_at,hand_id,street,position_name,depth,cards,hand_class,
-move_name,choice,accepted,loss,equity,snapshot,feedback) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-""",
-        user.getName(),
-        System.currentTimeMillis(),
-        h.id,
-        STREETS[street],
-        hero.pos,
-        h.settings.depth(),
-        String.join(" ", Cards.names(hero.cards)),
-        Cards.group(hero.cards),
-        move.action,
-        report.chosen(),
-        report.accepted(),
-        report.loss(),
-        report.equity(),
-        snapshot,
-        encode(report));
-    save(user, h);
-    return Map.of("hand", view(h), "report", report);
+    return state(h, p, report, context.finished(h.showdown));
   }
 
-  @GetMapping("/history")
-  public Object history(Principal user, @RequestParam(defaultValue = "0") long before) {
-    var rows =
-        db.query(
-            """
-select id,played_at,street,position_name,depth,cards,hand_class,choice,accepted,loss,equity,hand_id
-from decisions where username=? and id<? order by id desc limit 100
-""",
-            (r, i) ->
-                new Entry(
-                    r.getLong(1),
-                    r.getLong(2),
-                    r.getString(3),
-                    r.getString(4),
-                    r.getInt(5),
-                    r.getString(6),
-                    r.getString(7),
-                    r.getString(8),
-                    r.getBoolean(9),
-                    r.getDouble(10),
-                    r.getDouble(11),
-                    r.getString(12)),
-            user.getName(),
-            before > 0 ? before : Long.MAX_VALUE);
-    var summary =
-        db.queryForObject(
-            """
-            select count(*),count(distinct hand_id),count(case when accepted then 1 end),sum(loss)
-            from decisions where username=?
-            """,
-            (r, i) ->
-                Map.of(
-                    "total",
-                    r.getLong(1),
-                    "hands",
-                    r.getLong(2),
-                    "correct",
-                    r.getLong(3),
-                    "loss",
-                    r.getDouble(4)),
-            user.getName());
-    return Map.of("rows", rows, "summary", summary);
-  }
-
-  record Entry(
-      long id,
-      long time,
-      String street,
-      String pos,
-      int depth,
-      String cards,
-      String group,
-      String choice,
-      boolean accepted,
-      double loss,
-      double equity,
-      String handId) {}
-
-  private String saved(Principal user, long id, String column) {
-    return db
-        .query(
-            "select " + column + " from decisions where id=? and username=?",
-            (rs, i) -> rs.getString(1),
-            id,
-            user.getName())
-        .stream()
-        .findFirst()
-        .orElseThrow(() -> new IllegalArgumentException("Decision unavailable."));
-  }
-
-  @GetMapping("/history/{id}")
-  public Object review(Principal user, @PathVariable long id) {
-    return Map.of(
-        "hand",
-        view(decode(saved(user, id, "snapshot"), Hand.class)),
-        "report",
-        decode(saved(user, id, "feedback"), Coach.Report.class));
-  }
-
-  @PostMapping("/replay/{id}")
-  @Transactional
-  public View replay(Principal user, @PathVariable long id) {
-    current(user, true);
-    Hand h = decode(saved(user, id, "snapshot"), Hand.class);
+  @PostMapping("/replay")
+  public State replay(@RequestBody Replay r) {
+    Hand h = codec.open(r.token, Hand.class);
+    if (h.done) throw new IllegalArgumentException("Pick an earlier decision.");
     h.id = UUID.randomUUID().toString();
-    save(user, h);
-    return view(h);
+    h.replay = true;
+    if (r.single) {
+      h.fromHand |= h.settings.mode().equals("Hand");
+      h.settings = h.settings.single();
+    }
+    return state(h, codec.open(r.progress, Progress.class), null, null);
+  }
+
+  @PostMapping("/analyze")
+  public Coach.Report analyze(@RequestBody Move move) {
+    Hand h = decision(move);
+    h.settings = h.settings.deeper();
+    return Coach.grade(h, move.action, move.total);
+  }
+
+  record Comparison(Move move, String opponent) {}
+
+  @PostMapping("/compare")
+  public Coach.Report compare(@RequestBody Comparison request) {
+    if (request.move == null
+        || request.opponent == null
+        || !Settings.PROFILES.contains(request.opponent))
+      throw new IllegalArgumentException("Select a supported opponent style.");
+    Hand h = decision(request.move);
+    if (h.settings.pushFold())
+      throw new IllegalArgumentException("The shove-or-fold game uses equilibrium ranges.");
+    h.settings = h.settings.review(!request.opponent.equals("GTO"), false);
+    for (int i = 0; i < h.seats.length; i++) if (i != h.hero) h.seats[i].profile = request.opponent;
+    return Coach.grade(h, request.move.action, request.move.total);
+  }
+
+  @PostMapping("/matchup")
+  public Matchup matchup(@RequestBody Comparison request) {
+    if (request.move == null) throw new IllegalArgumentException("Select a decision.");
+    var h = decision(request.move);
+    return Matchup.evaluate(h.seats[h.hero].cards, h.board(), request.opponent);
+  }
+
+  record Source(String text) {}
+
+  record ImportedDecision(
+      View hand,
+      String token,
+      String action,
+      int total,
+      Coach.Report report,
+      Insights.Context context,
+      String group) {}
+
+  record Imported(String id, double depth, List<ImportedDecision> decisions) {}
+
+  @PostMapping("/import")
+  public Imported importHand(@RequestBody Source source) {
+    var parsed = new HandImporter(codec, random.nextLong()).parse(source.text);
+    List<ImportedDecision> decisions = new ArrayList<>();
+    double depth = 0;
+    for (var spot : parsed.decisions()) {
+      Hand h = codec.open(spot.token(), Hand.class);
+      var hero = h.seats[h.hero];
+      depth = hero.initial / 10.;
+      var grade = Coach.grade(h, spot.action(), spot.total());
+      var context = Insights.Context.capture(h, grade).finished(parsed.showdown());
+      decisions.add(
+          new ImportedDecision(
+              view(h),
+              spot.token(),
+              spot.action(),
+              spot.total(),
+              grade,
+              context,
+              Cards.group(hero.cards)));
+    }
+    return new Imported(parsed.id(), depth, decisions);
+  }
+
+  @PostMapping("/chart")
+  public TableStudies.Chart chart(@RequestBody TableStudies.Spot spot) {
+    return studies.chart(spot);
   }
 
   @GetMapping("/range/{players}")
@@ -324,11 +305,18 @@ from decisions where username=? and id<? order by id desc limit 100
         players,
         n -> {
           Map<String, Double> values = new LinkedHashMap<>();
-          for (int row = 12; row >= 0; row--)
-            for (int col = 12; col >= 0; col--) {
-              int[] cards = {4 * row, 4 * col + (row > col ? 0 : 1)};
-              values.put(Cards.group(cards), Cards.equity(cards, new int[0], n - 1, 4000));
-            }
+          var hands = new ArrayList<>(Ranges.representatives().entrySet());
+          double[] results = new double[hands.size()];
+          SolverPool.each(
+              hands.size(),
+              i -> {
+                var hole = hands.get(i).getValue();
+                results[i] =
+                    n == 2
+                        ? PreflopEquity.random[Ranges.pair(hole[0], hole[1])]
+                        : Cards.equity(hole, new int[0], n - 1, 4000);
+              });
+          for (int i = 0; i < hands.size(); i++) values.put(hands.get(i).getKey(), results[i]);
           return values;
         });
   }

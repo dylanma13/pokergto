@@ -35,10 +35,47 @@ public class Hand {
   public double aggression, foldRate;
   public long seed;
 
+  public record Event(int seat, int round, String move, int price, int amount, int pot) {}
+
+  public List<Event> actions = new ArrayList<>();
+  public transient TableReads reads = new TableReads();
+  public transient PlayerModel model = new PlayerModel();
+  public boolean replay;
+  // A single-decision retry of a full hand retains its original range assumptions.
+  public boolean fromHand;
+  public int raises;
+
   public Hand() {} // for saved decisions
 
   Hand(Settings config, long seed, double aggression, double foldRate) {
+    this(config, seed, aggression, foldRate, new PlayerModel());
+  }
+
+  Hand(Settings config, long seed, double aggression, double foldRate, PlayerModel prior) {
+    this(config, seed, aggression, foldRate, prior, -1);
+  }
+
+  Hand(
+      Settings config,
+      long seed,
+      double aggression,
+      double foldRate,
+      PlayerModel prior,
+      int activeMask) {
+    this(config, seed, aggression, foldRate, prior, activeMask, new TableReads());
+  }
+
+  Hand(
+      Settings config,
+      long seed,
+      double aggression,
+      double foldRate,
+      PlayerModel prior,
+      int activeMask,
+      TableReads reads) {
+    this.reads = reads;
     config.validate();
+    model = prior;
     this.aggression = aggression;
     this.foldRate = foldRate;
     this.seed = seed;
@@ -58,79 +95,33 @@ public class Hand {
     for (int i = 0; i < n; i++) {
       Seat s = seats[i] = new Seat();
       s.pos = positions[i];
+      SeatConfig custom = config.seats().get(s.pos);
+      String style = custom == null ? config.profile() : custom.profile();
+      int otherDepth = custom == null ? config.opponentDepth() : custom.depth();
       s.profile =
           i == hero
               ? "You"
-              : config.profile().equals("Mixed")
-                  ? PROFILES.get(rng.nextInt(PROFILES.size()))
-                  : config.profile();
-      int depth =
-          config.opponentDepth() == 0
-              ? DEPTHS.get(rng.nextInt(DEPTHS.size()))
-              : config.opponentDepth();
+              : style.equals("Mixed") ? PROFILES.get(rng.nextInt(PROFILES.size())) : style;
+      int depth = otherDepth == 0 ? DEPTHS.get(rng.nextInt(DEPTHS.size())) : otherDepth;
       s.stack = s.initial = 10 * (i == hero ? config.depth() : depth);
       s.cards = i == hero && known.length == 2 ? known : new int[] {deck[index++], deck[index++]};
     }
     runout = Arrays.copyOf(community, 5);
     for (int i = community.length; i < 5; i++) runout[i] = deck[index++];
-    if (config.mode().equals("Drill")) setupDrill(rng);
+    if (config.mode().equals("Drill")) new DrillDealer(this, rng, activeMask);
     else {
-      int sb = n == 2 ? 0 : 1;
-      seats[sb].put(5);
-      seats[sb + 1].put(10);
-      price = 10;
-      turn = (sb + 2) % n;
-      log.add("Preflop · Blinds 0.5 / 1 BB");
+      postBlinds();
       advance();
     }
   }
 
-  // Synthetic decision with equal previous investments and a live price if facing action.
-  private void setupDrill(SplittableRandom rng) {
-    round =
-        settings.street().equals("Random")
-            ? rng.nextInt(4)
-            : List.of(STREETS).indexOf(settings.street());
-    String spot = settings.spot();
-    if (spot.equals("Random")) spot = rng.nextBoolean() ? "Facing bet" : "Unopened";
-    int previous = round == 0 ? 0 : round == 1 ? 25 : round == 2 ? 35 : 45;
-    int actor = (hero + seats.length - 1) % seats.length;
-    int prior =
-        switch (spot) {
-          case "3-bet" -> 25;
-          case "4-bet" -> 65;
-          default -> 0;
-        };
-    int effective = Arrays.stream(seats).mapToInt(s -> s.stack).min().orElseThrow() - previous;
-    prior = min(prior, effective / 2);
-    int wager =
-        switch (spot) {
-          case "3-bet" -> 75;
-          case "4-bet" -> 180;
-          case "Facing bet" -> round == 0 ? 25 : max(10, previous * seats.length / 2);
-          default -> 0;
-        };
-    wager = min(wager, effective);
-    for (int i = 0; i < seats.length; i++) {
-      Seat s = seats[i];
-      s.put(previous);
-      s.street = 0;
-      if (prior > 0) s.put(prior);
-      else if (round == 0) {
-        int sb = seats.length == 2 ? 0 : 1;
-        if (i == sb) s.put(5);
-        if (i == sb + 1) s.put(10);
-      }
-    }
-    if (wager > 0) {
-      Seat s = seats[actor];
-      s.put(wager - s.street);
-      s.label = round == 0 || prior > 0 ? "Raise " + bb(wager) : "Bet " + bb(wager);
-      lastRaise = max(10, wager - max(prior, round == 0 ? 10 : 0));
-    }
-    price = max(round == 0 ? 10 : 0, wager);
-    turn = hero;
-    log.add(STREETS[round] + " · Constructed drill · " + spot);
+  void postBlinds() {
+    int small = bigBlind() - 1;
+    seats[small].put(5);
+    seats[small + 1].put(10);
+    price = 10;
+    turn = (small + 2) % seats.length;
+    log.add("Preflop · Blinds 0.5 / 1 BB");
   }
 
   int[] board() {
@@ -182,6 +173,7 @@ public class Hand {
   void act(String action, int total) {
     Seat s = seats[turn];
     int due = owed(s);
+    int originalPot = pot(), before = s.street;
     switch (action) {
       case "Fold" -> {
         if (due == 0) throw new IllegalArgumentException("You can check for free.");
@@ -200,6 +192,7 @@ public class Hand {
             || !canRaise(s)
             || cost < minCost(s)
             || cost > s.stack) throw new IllegalArgumentException("Choose a legal bet size.");
+        raises++;
         int raise = total - price;
         if (raise >= lastRaise) lastRaise = raise;
         s.put(cost);
@@ -209,6 +202,7 @@ public class Hand {
       }
       default -> throw new IllegalArgumentException("Unknown action.");
     }
+    actions.add(new Event(turn, round, action, due, s.street - before, originalPot));
     if (s.stack == 0) s.label += " · All-in";
     s.pending = false;
     s.actedAt = price;
@@ -218,12 +212,16 @@ public class Hand {
   }
 
   void advance() {
+    advance(true);
+  }
+
+  void advance(boolean playBots) {
     while (!done) {
       if (live() == 1) {
         finish(false);
         break;
       }
-      if (seats[hero].folded) {
+      if (playBots && seats[hero].folded) {
         done = true;
         result = "You folded · −" + bb(seats[hero].paid) + " BB";
         break;
@@ -243,6 +241,7 @@ public class Hand {
           break;
         }
         round++;
+        raises = 0;
         price = 0;
         lastRaise = 10;
         turn = 1;
@@ -255,66 +254,10 @@ public class Hand {
         log.add(STREETS[round] + " · " + String.join(" ", Cards.names(board())));
       } else {
         turn = next;
-        if (turn == hero) break;
-        bot();
+        if (!playBots || turn == hero) break;
+        OpponentPolicy.act(this);
       }
     }
-  }
-
-  private void bot() {
-    Seat s = seats[turn];
-    var rng = new SplittableRandom(seed + step * 9137L);
-    double eq = Cards.equity(s.cards, board(), live() - 1, 450);
-    int due = owed(s);
-    double odds = (double) due / (contestable(s) + due);
-    if (s.profile.equals("GTO")) {
-      var options = Coach.options(this, s, eq, 70);
-      double pick = rng.nextDouble();
-      for (var option : options) {
-        pick -= option.frequency();
-        if (pick <= 0) {
-          act(option.action(), option.total());
-          return;
-        }
-      }
-    }
-    // Tightness and aggression are separate parameters. Smoothed hero history
-    // influences bluff frequency and willingness to bluff-catch.
-    double tight =
-        switch (s.profile) {
-          case "Nit" -> .15;
-          case "TAG" -> .055;
-          case "LAG" -> -.04;
-          case "Calling station" -> -.16;
-          case "Maniac" -> -.09;
-          default -> rng.nextDouble(-.1, .12);
-        };
-    double attack =
-        switch (s.profile) {
-          case "Nit" -> .025;
-          case "Calling station" -> .008;
-          case "LAG" -> .2;
-          case "Maniac" -> .36;
-          case "TAG" -> .085;
-          default -> .12;
-        };
-    double strength = eq - tight + (aggression - .3) * .16;
-    boolean value = strength > max(odds + .10, 1.0 / live() + .09);
-    boolean bluff = rng.nextDouble() < attack * max(.35, 1 + (foldRate - .3) * 1.8);
-    if (canRaise(s)
-        && (value && rng.nextDouble() < min(.94, .38 + attack * 3) || bluff)
-        && (price < seats[turn].initial * .3 || strength > .72 || rng.nextDouble() < .08)) {
-      int target =
-          round == 0 && price == 10
-              ? 25
-              : price + (int) round((pot() + due) * rng.nextDouble(.38, .9));
-      int cost = max(minCost(s), min(cap(s), target - s.street));
-      act(price == 0 ? "Bet" : "Raise", s.street + cost);
-    } else if (due > 0
-        && strength < odds
-        && !(live() == 2 && hero == bigBlind() && round == 0 && price == 10 && step < seats.length))
-      act("Fold", 0);
-    else act(due == 0 ? "Check" : "Call", 0);
   }
 
   int bigBlind() {
