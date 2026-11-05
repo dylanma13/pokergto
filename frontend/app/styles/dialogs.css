@@ -1,0 +1,242 @@
+/* Native modal sheets */
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog {
+  padding: 0;
+  width: 550px;
+  max-width: 95vw;
+  max-height: 92dvh;
+  overflow: auto;
+  border-radius: 15px;
+  border: 1px solid #414145;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 25px 120px #000a;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: #040405be;
+  backdrop-filter: blur(4px);
+}
+dialog.wide {
+  width: 1130px;
+}
+.sheet > header,
+.sheet > footer {
+  padding: 15px 24px;
+  z-index: 5;
+  background: var(--surface);
+  position: sticky;
+}
+.sheet > header {
+  top: 0;
+  border-bottom: 1px solid var(--rule);
+}
+.sheet > header button {
+  width: 32px;
+}
+.sheet h2 {
+  font-size: 22px;
+}
+.sheet > footer {
+  bottom: 0;
+  border-top: 1px solid var(--rule);
+}
+.sheet .body {
+  padding: 22px 24px;
+}
+.sheet .toast {
+  position: sticky;
+  transform: none;
+  left: auto;
+  top: 68px;
+  margin: auto;
+  max-width: 100%;
+}
+.modes button {
+  flex: 1;
+}
+.body > p,
+.body > details p,
+.help p {
+  font-size: 13px;
+  margin: 12px 0 18px;
+}
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.sheet label {
+  min-width: 0;
+}
+.tick {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 10px 0;
+}
+.person {
+  display: grid;
+  grid-template-columns: 52px 1fr 1.35fr 30px;
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+}
+.person select {
+  font-size: 13px;
+  padding: 6px;
+}
+.savedtables {
+  border: none;
+  margin: -8px 0 12px;
+}
+.savedtables .pair {
+  overflow-wrap: anywhere;
+}
+.choices {
+  margin: 0 0 8px;
+}
+.choices button {
+  font-size: 12px;
+  flex-wrap: wrap;
+  padding: 5px 9px;
+}
+.choices .quiet {
+  margin-left: auto;
+}
+.choices button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.deck {
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  gap: 4px;
+  margin: 12px 0;
+}
+.deck button {
+  background: transparent;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  container-type: inline-size;
+}
+.deck .card {
+  font-size: 100cqw;
+  border-radius: 3px;
+  box-shadow: none;
+}
+.deck button:disabled {
+  opacity: 0.28;
+}
+.deck button[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  transform: translateY(-2px);
+}
+.deck button[aria-pressed="true"] .card {
+  background: #ffb9ac;
+}
+.help h3 {
+  margin-top: 20px;
+}
+.help h3:first-child {
+  margin: 0;
+}
+.timeline {
+  overflow: auto;
+  margin-bottom: 16px;
+}
+.timeline button {
+  white-space: nowrap;
+}
+.sheet .playgrid {
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 22px;
+}
+
+.decksetting {
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+  margin: 0;
+}
+.modes button {
+  min-width: 0;
+  padding-inline: 8px;
+}
+.storagebody,
+.mix {
+  display: grid;
+  gap: 12px;
+}
+.storagebody p,
+.storagebody h3 {
+  margin: 0;
+}
+.storagebody .erase {
+  color: var(--accent);
+  justify-self: center;
+}
+.mix {
+  margin: 16px 0;
+  gap: 9px;
+}
+.mix > label:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mix select {
+  width: auto;
+  max-width: 70%;
+  margin: 0;
+}
+.mix .livefield {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mix input[type="checkbox"] {
+  margin: 0;
+}
+
+.importform {
+  display: grid;
+  gap: 14px;
+}
+.importform input {
+  padding: 14px;
+  width: 100%;
+  border: 1px dashed #606066;
+  border-radius: 10px;
+  background: var(--field);
+  font-size: 14px;
+}
+.importform input::file-selector-button {
+  color: var(--ink);
+  background: #37373c;
+  border: none;
+  border-radius: 6px;
+  padding: 9px 12px;
+  margin-right: 10px;
+  cursor: pointer;
+}
+.importform progress {
+  width: 100%;
+  accent-color: var(--ruby);
+}
+.importform .issues {
+  max-height: 150px;
+  overflow: auto;
+}
+.importform .issues p {
+  font-size: 13px;
+  color: var(--gold);
+  overflow-wrap: anywhere;
+}
+.importinfo {
+  margin-bottom: 14px;
+}
