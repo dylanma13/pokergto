@@ -7,8 +7,8 @@ export default defineConfig({
   },
   webServer: {
     command:
-      "java -jar ../target/nolimit-1.0.0.jar --server.port=8093 --spring.datasource.url=jdbc:h2:mem:browser",
-    url: "http://127.0.0.1:8093/api/session",
+      "java -jar ../target/nolimit-7.0.0.jar --server.port=8093 --nolimit.key-path=target/test-replay.key",
+    url: "http://127.0.0.1:8093/healthz",
     timeout: 60000,
   },
 });
