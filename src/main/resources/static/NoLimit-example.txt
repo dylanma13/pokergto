@@ -1,0 +1,43 @@
+PokerStars Hand #600000000001: Hold'em No Limit ($0.50/$1.00 USD) - 2025/05/05 19:00:00 ET
+Table 'Example' 6-max Seat #5 is the button
+Seat 1: Small Blind ($120 in chips)
+Seat 3: Big Blind ($80 in chips)
+Seat 5: Example Player ($98.50 in chips)
+Small Blind: posts small blind $0.50
+Big Blind: posts big blind $1.00
+*** HOLE CARDS ***
+Dealt to Example Player [As Qs]
+Example Player: raises $2 to $3
+Small Blind: folds
+Big Blind: calls $2
+*** FLOP *** [Qd 7s 4c]
+Big Blind: checks
+Example Player: bets $2
+Big Blind: calls $2
+*** TURN *** [Qd 7s 4c] [9h]
+Big Blind: checks
+Example Player: checks
+*** RIVER *** [Qd 7s 4c 9h] [2c]
+Big Blind: bets $5
+Example Player: calls $5
+*** SHOW DOWN ***
+Big Blind: shows [Jc Qh] (a pair of Queens)
+Example Player: shows [As Qs] (a pair of Queens)
+Example Player collected $20.50 from pot
+*** SUMMARY ***
+Total pot $20.50 | Rake $0
+
+PokerStars Hand #600000000002: Hold'em No Limit ($0.50/$1.00 USD) - 2025/05/05 19:01:00 ET
+Table 'Example' 2-max Seat #4 is the button
+Seat 2: Example Player ($25 in chips)
+Seat 4: Button ($25 in chips)
+Button: posts small blind $0.50
+Example Player: posts big blind $1
+*** HOLE CARDS ***
+Dealt to Example Player [7c 2h]
+Button: raises $24 to $25 and is all-in
+Example Player: folds
+Uncalled bet ($24) returned to Button
+Button collected $2 from pot
+*** SUMMARY ***
+Total pot $2 | Rake $0
