@@ -9,7 +9,7 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-set "APP_JAR=run\NoLimit.jar"
+set "APP_JAR=run\NoLimit-7.jar"
 if not defined SERVER_PORT set "SERVER_PORT=8090"
 echo.
 echo When the console says Started NoLimit, open http://127.0.0.1:%SERVER_PORT/

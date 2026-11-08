@@ -1,18 +1,12 @@
 services:
-  db:
-    image: postgres:17-alpine
+  app:
+    build: .
     environment:
-      POSTGRES_DB: poker
-      POSTGRES_USER: poker
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      SPRING_PROFILES_ACTIVE: production
+      NOLIMIT_THREADS: ${NOLIMIT_THREADS:-4}
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:8090:8090"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "poker", "-d", "poker"]
-      interval: 3s
-      timeout: 3s
-      retries: 15
+      - replay_key:/app/data
 volumes:
-  postgres_data:
+  replay_key:
