@@ -1,0 +1,13 @@
+bb,profile,fold_probability
+10,Nit,0.891060
+10,TAG,0.787033
+10,LAG,0.673372
+10,Calling station,0.374356
+10,Maniac,0.467377
+10,Recreational,0.629839
+100,Nit,0.989776
+100,TAG,0.985571
+100,LAG,0.979094
+100,Calling station,0.816369
+100,Maniac,0.928323
+100,Recreational,0.969125
