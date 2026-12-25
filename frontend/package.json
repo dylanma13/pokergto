@@ -1,0 +1,23 @@
+{
+  "name": "riverlab-ui",
+  "private": true,
+  "scripts": {
+    "build": "next build --webpack && node publish.mjs",
+    "dev": "next dev --webpack"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.2.5",
+    "@fontsource-variable/space-grotesk": "^5.2.5",
+    "lucide-react": "1.0.1",
+    "next": "16.2.12",
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "~5.9.3"
+  }
+}

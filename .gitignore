@@ -1,0 +1,38 @@
+# Local credentials and tooling
+.env
+.env.*
+!.env.example
+.tools/
+*.pem
+*.key
+*.p12
+*.jks
+
+# Java
+target/
+*.class
+*.log
+hs_err_pid*
+
+# Next.js, Node and test reports
+node_modules/
+.next/
+out/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+
+# Local IDE and OS files
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Runtime files
+data/
+run/
+*.mv.db
+*.trace.db
