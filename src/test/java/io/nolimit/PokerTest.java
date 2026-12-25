@@ -1,4 +1,4 @@
-package io.riverlab;
+package io.nolimit;
 
 import static org.junit.jupiter.api.Assertions.*;
 

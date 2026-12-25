@@ -1,6 +1,6 @@
-package io.riverlab;
+package io.nolimit;
 
-import static io.riverlab.Settings.STREETS;
+import static io.nolimit.Settings.STREETS;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;

@@ -199,7 +199,7 @@ export default function App() {
               <ArrowRight size={18} />
             </button>
             <div className="switch">
-              {join ? "Already a player?" : "New to RiverLab?"}{" "}
+              {join ? "Already a player?" : "New to NoLimit?"}{" "}
               <button
                 type="button"
                 className="quiet"

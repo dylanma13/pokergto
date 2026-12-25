@@ -1,16 +1,17 @@
-# RiverLab
+# NoLimit
 
 A local No-Limit Texas Hold’em practice website. Java 21 and Spring Boot run the game, handle player accounts and serve a prebuilt Next.js interface. The archive includes the complete project source and a ready-to-run JAR.
 
-## Windows quick start
+## Windows quick start in VS Code
 
-1. Extract the entire ZIP to a writable folder such as `C:\Projects\RiverLab`. Open the folder containing `pom.xml`.
-2. In IntelliJ IDEA choose **File → Open**, select that folder and load the Maven project. Trust the project only after reviewing its source.
-3. Open **File → Project Structure → Project → SDK**. Choose JDK 21, or select **Download JDK** and choose Eclipse Temurin 21. Allow Maven to finish downloading the dependencies on the first import.
-4. Open `src/main/java/io/riverlab/RiverLab.java`. Click the green triangle beside `main` and choose **Run**. Keep the working directory at the project root.
-5. Once the console says **Started RiverLab**, open [http://127.0.0.1:8090](http://127.0.0.1:8090). Click **Create account**. Pick a username with 3–24 letters, digits or underscores and a new password with at least 8 characters.
+1. If you already have a checkout, stop the running server and keep the existing project folder and its `data` directory together. If you downloaded the full ZIP, extract it to a writable folder such as `C:\Projects\NoLimit`.
+2. In VS Code, choose **File → Open Folder** and select the folder containing `pom.xml`. Use JDK 21 and the **Extension Pack for Java**.
+3. Open **Terminal → New Terminal** and run `.\mvnw.cmd clean spring-boot:run`. The first build needs an internet connection. The main class is `src/main/java/io/nolimit/NoLimit.java`.
+4. Once the console says **Started NoLimit**, open [http://127.0.0.1:8090](http://127.0.0.1:8090). Sign in or click **Create account**. Pick a username with 3–24 letters, digits or underscores and a new password with at least 8 characters. Press Ctrl+C in the terminal to stop the app.
 
-**Quick launch without IntelliJ** — If Java 21 is on your Windows PATH or in JAVA_HOME, double-click `Start-RiverLab.cmd`. It uses the bundled `run/RiverLab.jar` and runs offline. Changes to source files only take effect when you run from IntelliJ or rebuild. Run just one copy at a time. The launcher is included in the ZIP with its prebuilt JAR.
+**Upgrading an existing installation** — The local database keeps its original filename for compatibility. With the server stopped, back up the entire `data` folder. If you apply the rename patch in your existing checkout, leave this folder where it is. If you switch to a new folder, copy the old `data` into the new project root before your first launch. Keep the same database filename. Never commit this folder or your `.env` file.
+
+**Quick launch from the ZIP** — If Java 21 is on your Windows PATH or in JAVA_HOME, double-click `Start-NoLimit.cmd`. The full ZIP includes `run/NoLimit.jar` for offline use. A source checkout uses Maven. Run just one copy at a time. When editing code, use the VS Code terminal command above to run the updated source.
 
 **Your progress** — Keep the `data` folder next to `pom.xml`. H2 creates it automatically on the first run. Accounts, active hands, opponents’ inputs and reviews persist on this computer. Back up that folder with the app stopped. Use a separate practice password. There is no email recovery. Keep this folder private because it contains player data, password hashes and hidden hands.
 
@@ -28,20 +29,20 @@ The bundled Maven wrapper downloads Maven automatically. In a PowerShell termina
 
 ```powershell
 .\mvnw.cmd clean package
-java -jar .\target\riverlab-1.0.0.jar
+java -jar .\target\nolimit-1.0.0.jar
 ```
 
 The Java tests run during packaging. For a separate test run use `.\mvnw.cmd test`. The prebuilt frontend is in `src/main/resources/static`. Edit the TypeScript and CSS under `frontend/app`. After frontend changes, install Node.js 24 and rebuild from the root.
 
 ```powershell
 cd frontend
-npm ci
-npm run build
+npm.cmd ci
+npm.cmd run build
 cd ..
 .\mvnw.cmd clean package
 ```
 
-The frontend build replaces the generated static directory. To work with hot reload, keep Spring running on 8090 and run `npm run dev` from `frontend`. Open [http://localhost:3000](http://localhost:3000). The development server proxies API calls. For the browser test, first package the JAR, then run `npx playwright install chromium` and `npx playwright test` inside `frontend`. It uses port 8093 and an independent in-memory database.
+The frontend build replaces the generated static directory. To work with hot reload, keep Spring running on 8090 and run `npm.cmd run dev` from `frontend`. Open [http://localhost:3000](http://localhost:3000). The development server proxies API calls. For the browser test, first package the JAR, then run `npx.cmd playwright install chromium` and `npx.cmd playwright test` inside `frontend`. It uses port 8093 and an independent in-memory database.
 
 ## Optional PostgreSQL
 
@@ -55,7 +56,7 @@ $env:DB_PASSWORD = (Get-Content .env | Where-Object { $_ -match '^POSTGRES_PASSW
 .\mvnw.cmd spring-boot:run
 ```
 
-You can also enter DB_URL, DB_USER and DB_PASSWORD in the IntelliJ run configuration. Compose stores its data in a named volume. Stop it with `docker compose stop`. The databases have independent accounts. Changing the connection does not migrate progress. Keep H2 for local use and create a dedicated least-privilege database role for any future deployment.
+You can also enter DB_URL, DB_USER and DB_PASSWORD in your VS Code terminal before starting Maven. Compose stores its data in a named volume. Stop it with `docker compose stop`. The databases have independent accounts. Changing the connection does not migrate progress. Keep H2 for local use and create a dedicated least-privilege database role for any future deployment.
 
 ## Troubleshooting
 

@@ -1,5 +1,5 @@
 {
-  "name": "riverlab-ui",
+  "name": "nolimit-ui",
   "private": true,
   "scripts": {
     "build": "next build --webpack && node publish.mjs",

@@ -1,4 +1,4 @@
-package io.riverlab;
+package io.nolimit;
 
 import org.springframework.context.annotation.*;
 import org.springframework.jdbc.core.JdbcTemplate;

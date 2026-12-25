@@ -1,6 +1,6 @@
-package io.riverlab;
+package io.nolimit;
 
-import static io.riverlab.Settings.*;
+import static io.nolimit.Settings.*;
 import static java.lang.Math.*;
 
 import java.util.*;

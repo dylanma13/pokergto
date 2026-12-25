@@ -1,4 +1,4 @@
-# How RiverLab works
+# How NoLimit works
 
 ## Follow one decision
 

@@ -6,6 +6,9 @@ test("Sign up, drill on a phone, replay and view desktop history", async ({
     page.getByRole("button", { name, exact: true }).click();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await expect(page).toHaveTitle(/NoLimit/);
+  await expect(page.locator(".brand").first()).toHaveText("NoLimit");
+  await expect(page.getByText("New to NoLimit?")).toBeVisible();
   await click("Create account");
   await page.getByLabel("Username").fill("test_player");
   await page.getByLabel("Password").fill("test-passphrase");

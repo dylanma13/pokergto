@@ -5,7 +5,7 @@ COPY src ./src
 RUN mvn -B -ntp package
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=builder /project/target/riverlab-1.0.0.jar /app/server.jar
+COPY --from=builder /project/target/nolimit-1.0.0.jar /app/server.jar
 RUN mkdir /app/data && chown 10001:10001 /app/data
 USER 10001
 ENV BIND_ADDRESS=0.0.0.0

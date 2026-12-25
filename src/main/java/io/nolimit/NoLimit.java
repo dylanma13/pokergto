@@ -1,11 +1,11 @@
-package io.riverlab;
+package io.nolimit;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class RiverLab {
+public class NoLimit {
   public static void main(String[] args) {
-    SpringApplication.run(RiverLab.class, args);
+    SpringApplication.run(NoLimit.class, args);
   }
 }

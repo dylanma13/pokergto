@@ -1,4 +1,4 @@
-name: Test RiverLab
+name: Test NoLimit
 on: [push, pull_request]
 permissions:
   contents: read

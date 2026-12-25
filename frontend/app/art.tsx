@@ -10,7 +10,7 @@ export function Brand() {
           fill="none"
         />
       </svg>
-      River<span>Lab</span>
+      No<span>Limit</span>
     </div>
   );
 }

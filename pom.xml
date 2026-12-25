@@ -6,8 +6,8 @@
     <version>3.5.16</version>
     <relativePath/>
   </parent>
-  <groupId>io.riverlab</groupId>
-  <artifactId>riverlab</artifactId>
+  <groupId>io.nolimit</groupId>
+  <artifactId>nolimit</artifactId>
   <version>1.0.0</version>
   <properties><java.version>21</java.version></properties>
   <dependencies>

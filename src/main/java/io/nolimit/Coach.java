@@ -1,6 +1,6 @@
-package io.riverlab;
+package io.nolimit;
 
-import static io.riverlab.Hand.bb;
+import static io.nolimit.Hand.bb;
 import static java.lang.Math.*;
 
 import java.util.*;

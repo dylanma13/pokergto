@@ -1,4 +1,4 @@
-package io.riverlab;
+package io.nolimit;
 
 import java.util.*;
 import java.util.random.RandomGenerator;
