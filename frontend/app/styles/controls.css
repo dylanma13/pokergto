@@ -1,0 +1,476 @@
+/* Controls and feedback */
+.actionbox {
+  position: relative;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 14px;
+}
+.controls,
+.after {
+  padding: 22px;
+}
+.actionhead h2 {
+  font-size: 22px;
+}
+.mycards {
+  gap: 15px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.mycards b {
+  font-size: 16px;
+}
+.mycards small {
+  font-size: 13px;
+  margin-top: 3px;
+}
+.mini {
+  gap: 3px;
+}
+.mini .card,
+.example .card {
+  font-size: 37px;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px #0004;
+}
+.price,
+.size > .pair {
+  font-size: 14px;
+  color: var(--dim);
+  min-height: 42px;
+}
+.price {
+  margin: 9px 0;
+}
+.price b {
+  color: var(--ink);
+  font-size: 16px;
+}
+.inputrow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #101012;
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  color: var(--ink);
+}
+.inputrow input[type="number"] {
+  appearance: textfield;
+  width: 49px;
+  font-weight: 710;
+  text-align: right;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+  font-size: 16px;
+  background: transparent;
+}
+.inputrow input:focus {
+  outline: 1px solid var(--accent);
+}
+input::-webkit-inner-spin-button,
+input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+}
+.inputrow button {
+  background: none;
+  min-height: 36px;
+  padding: 0 9px;
+  border: 0;
+  color: #e1dcd8;
+}
+.inputrow span {
+  color: var(--dim);
+  font-size: 12px;
+}
+.size input[type="range"] {
+  display: block;
+  width: 100%;
+  appearance: none;
+  margin: 20px 0 21px;
+  height: 5px;
+  background: linear-gradient(
+    to right,
+    var(--accent) var(--fill),
+    #47474d var(--fill)
+  );
+  border-radius: 5px;
+  accent-color: var(--accent);
+}
+.size input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px #232326;
+}
+.presets {
+  display: flex;
+  gap: 5px;
+}
+.presets button {
+  flex: 1;
+  padding: 6px 1px;
+  min-height: 33px;
+  background: #222226;
+  font-size: 12px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.presets button[aria-pressed="true"] {
+  color: #ff9a95;
+  background: #382025;
+  border-color: #aa4244;
+}
+.moves {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 9px;
+  padding-top: 20px;
+  margin-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+.moves .primary,
+.free .call {
+  grid-column: 1/-1;
+}
+.moves button {
+  font-size: 15px;
+  min-height: 48px;
+  padding: 11px 6px;
+  gap: 7px;
+}
+.moves .call {
+  background: #ebe7df;
+  color: #171719;
+  border-color: #f0eee7;
+}
+.moves .call:hover:not(:disabled) {
+  background: white;
+}
+.call kbd {
+  color: #636168;
+  border-color: #aaa9ab;
+}
+.clock {
+  font-size: 13px;
+}
+.working {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: #161619ee;
+  font-size: 14px;
+}
+.outcome {
+  font-weight: 690;
+  margin-bottom: 14px;
+}
+.study {
+  margin-top: 20px;
+}
+.grade {
+  font: 680 22px var(--display);
+  letter-spacing: -0.035em;
+  margin-bottom: 13px;
+}
+.feedback > .pair,
+.explain .pair,
+.rangeinfo > .pair,
+.learning .pair {
+  font-size: 13px;
+  margin: 7px 0;
+}
+.pair span {
+  color: var(--dim);
+}
+.pair b {
+  text-align: right;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: 1.18fr 1fr 1fr;
+  gap: 5px;
+  padding: 14px 0;
+  margin: 16px auto;
+  border-block: 1px solid var(--rule);
+}
+.metrics b {
+  display: block;
+  font: 660 16px var(--display);
+  margin-top: 3px;
+}
+.feedback p,
+.rangeinfo p,
+.study p {
+  font-size: 13px;
+  margin: 10px 0 15px;
+  color: #c3c0c4;
+}
+.feedback summary {
+  font-size: 13px;
+}
+.frequency {
+  margin: 12px 0;
+  font-size: 12px;
+}
+.frequency > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.frequency b {
+  margin-right: auto;
+}
+.frequency strong {
+  min-width: 42px;
+  text-align: right;
+}
+.overline {
+  color: var(--dim);
+  text-transform: uppercase;
+  font-weight: 680;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+.studytools {
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--rule);
+  padding-top: 10px;
+}
+.studytools button {
+  gap: 6px;
+}
+.study .moreanalysis {
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 24px;
+}
+.notebox textarea {
+  resize: vertical;
+  min-height: 96px;
+  margin: 6px 0;
+}
+.notebox button {
+  font-size: 12px;
+}
+.footnote span {
+  margin-left: auto;
+}
+
+.moves.restricted {
+  grid-template-columns: 1fr 1.35fr;
+}
+.moves.restricted .primary {
+  grid-column: auto;
+}
+.shortintro {
+  margin: 14px 0 0;
+  font-size: 13px;
+  flex-basis: 100%;
+  grid-column: 1/-1;
+}
+.controls .price {
+  gap: 8px;
+}
+.compare {
+  border-bottom: 1px solid var(--rule);
+  margin-top: 10px;
+}
+.compare .inline {
+  margin: 12px 0;
+}
+.compare select {
+  flex: 1;
+}
+.compared {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: baseline;
+  gap: 10px 6px;
+  font-size: 12px;
+  margin: 16px 0;
+}
+.compared > :not(:nth-child(3n + 1)) {
+  text-align: right;
+}
+.compared > :nth-child(3n + 1) {
+  color: var(--dim);
+}
+.mycards small.drawlabel {
+  display: block;
+  color: var(--gold);
+  font-weight: 670;
+}
+.mycards small.drawdetail {
+  display: block;
+  color: var(--dim);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.grade.close {
+  color: var(--gold);
+}
+.feedback small.actionev {
+  display: block;
+  color: var(--dim);
+  font-size: 11px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.feedback > .pair {
+  align-items: flex-start;
+}
+.feedback > .pair span {
+  padding-top: 1px;
+}
+@media (max-width: 700px) {
+  .mycards:has(.drawdetail) {
+    flex: 1 1 128px;
+    min-width: 115px;
+  }
+  .mycards .drawlabel {
+    font-size: 12px;
+  }
+  .mycards .drawdetail {
+    font-size: 11px;
+  }
+  .controls .price {
+    white-space: nowrap;
+  }
+}
+.strategytrace {
+  padding-block: 14px;
+  margin: 14px 0;
+  border-block: 1px solid var(--rule);
+}
+.strategytrace h3 {
+  margin-bottom: 7px;
+}
+.tracekey,
+.tracepoint,
+.tracebar {
+  display: flex;
+  align-items: center;
+}
+.tracekey {
+  font-size: 11px;
+  gap: 10px;
+  margin: 13px 0 8px;
+  flex-wrap: wrap;
+}
+.tracekey span::before {
+  display: inline-block;
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  margin-right: 5px;
+}
+.tracekey span:first-child::before,
+.tracebar span:first-child {
+  background: #737887;
+}
+.tracekey span:nth-child(2)::before,
+.tracebar span:nth-child(2) {
+  background: #ecc278;
+  color: #221808;
+}
+.tracekey span:last-child::before,
+.tracebar span:last-child {
+  background: #c33540;
+}
+.tracepoint {
+  gap: 7px;
+  margin-bottom: 6px;
+}
+.tracepoint small:first-child {
+  width: 44px;
+}
+.tracepoint small:last-child {
+  width: 63px;
+  text-align: right;
+}
+.selectedgap {
+  color: var(--gold);
+}
+.tracebar {
+  flex: 1;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.tracebar span {
+  overflow: hidden;
+  text-align: center;
+  line-height: 20px;
+  font-size: 10px;
+  height: 20px;
+  font-weight: 760;
+  color: white;
+}
+@media (max-width: 700px) {
+  .reviewpage .heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .reviewpage .heading .inline {
+    flex-wrap: wrap;
+  }
+  .importbtn span {
+    font-size: 12px;
+  }
+  .importbtn {
+    padding-inline: 10px;
+  }
+}
+.recap {
+  margin-top: 10px;
+  font-size: 14px;
+}
+.compare .segmented {
+  margin-bottom: 10px;
+}
+.compare .segmented button {
+  flex: 1;
+  padding: 6px 2px;
+}
+.compare input {
+  flex: 1;
+}
+.matchresult .mini .card {
+  font-size: 29px;
+}
+.matchresult > .pair {
+  justify-content: flex-start;
+  gap: 15px;
+  font-size: 18px;
+}
+.matchresult details {
+  margin-top: 12px;
+}
+.nextcards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px 2px;
+}
+.nextcards > div {
+  text-align: center;
+}
+.nextcards .card {
+  font-size: 28px;
+  border-radius: 3px;
+  margin: 0 auto 3px;
+}
+.nextcards small {
+  font-size: 12px;
+}

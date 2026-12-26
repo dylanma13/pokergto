@@ -1,0 +1,257 @@
+/* One review workspace */
+.reviewpage {
+  max-width: 1050px;
+  margin: auto;
+}
+.heading select,
+.insights header select,
+.reviewpage .inline select {
+  width: auto;
+  font-size: 13px;
+}
+.heading h1 {
+  margin-bottom: 5px;
+}
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 22px;
+  border-block: 1px solid var(--rule);
+  padding: 20px 0;
+}
+.kpis .panel:not(:first-child) {
+  padding-left: 24px;
+  border-left: 1px solid var(--rule);
+}
+.kpis h2 {
+  font-size: 30px;
+  margin: 7px 0;
+}
+.kpis p,
+.insightgrid p,
+.insightgrid summary {
+  font-size: 12px;
+}
+.focusrow {
+  background: #211a1c;
+  border-left: 3px solid var(--ruby);
+  padding: 16px 20px;
+  margin: 20px 0;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.focusrow small {
+  margin-bottom: 4px;
+}
+.focusrow span {
+  color: #d1c3c0;
+  font-size: 13px;
+  margin-left: 20px;
+}
+.analytics {
+  border: none;
+  border-bottom: 1px solid var(--rule);
+}
+.analytics > summary {
+  min-height: 52px;
+}
+.insightgrid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 20px;
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.insightgrid .panel {
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  padding: 18px;
+  border-radius: 10px;
+}
+.insights header {
+  margin-bottom: 14px;
+}
+.insights h3 {
+  font-size: 16px;
+}
+.insights h3 svg {
+  color: var(--dim);
+  margin-right: 5px;
+}
+.trendchart {
+  width: 100%;
+  color: var(--accent);
+  margin-top: 15px;
+  overflow: visible;
+}
+.trend-picker:focus-visible + .trendchart {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.trendchart rect {
+  cursor: crosshair;
+}
+.trendread strong {
+  font-size: 24px;
+}
+.graphfoot small {
+  font-size: 10px;
+}
+.slice,
+.sessionrow {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr 1fr 0.85fr;
+  padding: 11px 0;
+  border-top: 1px solid var(--rule);
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+}
+.slice small,
+.sessionrow small {
+  font-size: 11px;
+}
+.slice > *:last-child,
+.sessionrow > *:last-child {
+  text-align: right;
+}
+.plan {
+  margin: 16px 0;
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+}
+.plan h3,
+.plan p,
+.modelmix,
+.insights .inline {
+  margin: 9px 0;
+}
+.planlabel,
+.mixkey {
+  font-size: 12px;
+  color: var(--gold);
+}
+.metricrow {
+  font-size: 13px;
+  padding: 8px 0;
+  border-top: 1px solid var(--rule);
+}
+.metricrow span {
+  margin-right: auto;
+}
+.metricrow b {
+  min-width: 60px;
+  text-align: right;
+}
+.modelmix {
+  display: flex;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.modelmix i {
+  background: #888895;
+}
+.modelmix i:nth-child(2) {
+  background: #cb9c4a;
+}
+.modelmix i:last-child {
+  background: var(--accent);
+}
+.mixkey {
+  color: var(--dim);
+  margin-bottom: 16px;
+}
+.emptyview {
+  margin: 70px auto;
+  max-width: 390px;
+  text-align: center;
+}
+.emptyview p,
+.emptyview h2,
+.emptyview button {
+  margin: 17px auto;
+}
+.emptyview svg {
+  color: var(--accent);
+}
+.emptyview button svg {
+  color: white;
+}
+.list {
+  margin-top: 30px;
+}
+.list > header {
+  gap: 15px;
+  margin-bottom: 15px;
+}
+.list > header h2 {
+  margin-right: auto;
+}
+.historyfilters {
+  display: grid;
+  grid-template-columns: 1.5fr repeat(5, 1fr) auto;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.retryset {
+  margin: 12px 0;
+}
+.entry {
+  display: grid;
+  grid-template-columns: 90px 1fr 1fr 1fr 20px;
+  border: 0;
+  border-top: 1px solid #303034;
+  background: none;
+  border-radius: 0;
+  padding: 13px 10px;
+  text-align: left;
+  width: 100%;
+}
+.entry small {
+  margin-top: 2px;
+}
+.entry .mini .card {
+  font-size: 30px;
+}
+.entry .choice svg {
+  margin-right: 5px;
+}
+.entry > svg {
+  color: var(--dim);
+}
+.entry > svg.lucide-bookmark {
+  color: var(--gold);
+}
+
+.due {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.due small {
+  margin-top: 4px;
+}
+.due button {
+  white-space: nowrap;
+}
+.nextreview {
+  padding-top: 12px;
+}
+.readrow {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.readrow small {
+  font-size: 12px;
+}
+.learning h4 {
+  margin: 16px 0 2px;
+}

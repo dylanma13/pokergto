@@ -28,7 +28,7 @@ final class Cards {
 
   static int[] parse(String raw) {
     String clean = raw == null ? "" : raw.replaceAll("[ ,]+", "").replace("10", "T");
-    if (!clean.matches("(?i)([2-9TJQKA][cdhs])*") || clean.length() > 14)
+    if (clean.length() > 14 || !clean.matches("(?i)([2-9TJQKA][cdhs])*"))
       throw new IllegalArgumentException("Use cards like As Kh or 7d 6d 2s.");
     int[] result = new int[clean.length() / 2];
     for (int i = 0; i < result.length; i++)

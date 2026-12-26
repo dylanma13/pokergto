@@ -1,0 +1,69 @@
+ Dockerfile                                         |   4 [32m+[m[31m-[m
+ Dockerfile.release                                 |   9 [32m+[m
+ Dockerfile.release.dockerignore                    |   3 [32m+[m
+ README.md                                          |  34 [32m+[m[31m-[m
+ Start-NoLimit.cmd                                  |   2 [32m+[m[31m-[m
+ compose.yaml                                       |  12 [32m+[m
+ docs/BENCHMARKS.md                                 |  46 [32m++[m
+ docs/DEPLOYMENT.md                                 |  60 [32m++[m
+ docs/ENGINE.md                                     |  67 [32m+[m[31m-[m
+ docs/benchmark.csv                                 |  75 [32m++[m
+ docs/screens/ranges.png                            | Bin [31m0[m -> [32m270767[m bytes
+ docs/screens/review.png                            | Bin [31m0[m -> [32m518878[m bytes
+ docs/screens/trainer.png                           | Bin [31m0[m -> [32m496239[m bytes
+ frontend/app/insights.tsx                          | 434 [32m++++++++++[m
+ frontend/app/model.ts                              |  99 [32m+++[m
+ frontend/app/page.tsx                              | 191 [32m++++[m[31m-[m
+ frontend/app/ranges.tsx                            | 415 [32m++++++++++[m
+ frontend/app/stats.tsx                             | 180 [32m++[m[31m--[m
+ frontend/app/style.css                             | 903 [32m+++++++++++++++++++++[m
+ frontend/app/table.tsx                             | 293 [32m++++++[m[31m-[m
+ frontend/playwright.config.ts                      |   2 [32m+[m[31m-[m
+ frontend/tests/training.spec.ts                    |  40 [32m+[m
+ pom.xml                                            |   2 [32m+[m[31m-[m
+ render.yaml                                        |  22 [32m+[m
+ src/main/java/io/nolimit/Cards.java                |   2 [32m+[m[31m-[m
+ src/main/java/io/nolimit/Coach.java                | 296 [32m+++++[m[31m--[m
+ src/main/java/io/nolimit/GameSearch.java           | 460 [32m+++++++++++[m
+ src/main/java/io/nolimit/Hand.java                 |  73 [32m+[m[31m-[m
+ src/main/java/io/nolimit/Health.java               |  21 [32m+[m
+ src/main/java/io/nolimit/Insights.java             | 342 [32m++++++++[m
+ src/main/java/io/nolimit/PlayerModel.java          |  96 [32m+++[m
+ src/main/java/io/nolimit/Ranges.java               | 280 [32m+++++++[m
+ src/main/java/io/nolimit/RiverCfr.java             | 285 [32m+++++++[m
+ src/main/java/io/nolimit/Settings.java             |  39 [32m+[m[31m-[m
+ src/main/java/io/nolimit/TableStudies.java         |  59 [32m++[m
+ src/main/java/io/nolimit/TrainerApi.java           | 138 [32m+++[m[31m-[m
+ src/main/java/io/nolimit/TreeState.java            | 191 [32m+++++[m
+ src/main/java/io/nolimit/WorkLimit.java            |  70 [32m++[m
+ .../resources/application-production.properties    |  15 [32m+[m
+ src/main/resources/schema.sql                      |   7 [32m+[m
+ src/main/resources/static/404.html                 |   2 [32m+[m[31m-[m
+ src/main/resources/static/__next.__PAGE__.txt      |   4 [32m+[m[31m-[m
+ src/main/resources/static/__next._full.txt         |   6 [32m+[m[31m-[m
+ src/main/resources/static/__next._head.txt         |   2 [32m+[m[31m-[m
+ src/main/resources/static/__next._index.txt        |   4 [32m+[m[31m-[m
+ src/main/resources/static/__next._tree.txt         |   4 [32m+[m[31m-[m
+ .../_next/static/chunks/717-cc92389615657e1f.js    |   1 [32m+[m
+ .../_next/static/chunks/84-cf2a90658748488d.js     |   1 [31m-[m
+ .../static/chunks/app/page-0c9b57c2e9240ebe.js     |   1 [31m-[m
+ .../static/chunks/app/page-421c1e6d6cba96ed.js     |   1 [32m+[m
+ .../static/_next/static/css/32751b9cb9fad8f4.css   |   1 [31m-[m
+ .../static/_next/static/css/75f8f6d364976df0.css   |   1 [32m+[m
+ .../_buildManifest.js                              |   0
+ .../_ssgManifest.js                                |   0
+ src/main/resources/static/_not-found.html          |   2 [32m+[m[31m-[m
+ src/main/resources/static/_not-found.txt           |   4 [32m+[m[31m-[m
+ .../resources/static/_not-found/__next._full.txt   |   4 [32m+[m[31m-[m
+ .../resources/static/_not-found/__next._head.txt   |   2 [32m+[m[31m-[m
+ .../resources/static/_not-found/__next._index.txt  |   4 [32m+[m[31m-[m
+ .../_not-found/__next._not-found.__PAGE__.txt      |   2 [32m+[m[31m-[m
+ .../static/_not-found/__next._not-found.txt        |   2 [32m+[m[31m-[m
+ .../resources/static/_not-found/__next._tree.txt   |   4 [32m+[m[31m-[m
+ src/main/resources/static/index.html               |   2 [32m+[m[31m-[m
+ src/main/resources/static/index.txt                |   6 [32m+[m[31m-[m
+ src/test/java/io/nolimit/AdvancedTest.java         | 105 [32m+++[m
+ src/test/java/io/nolimit/Benchmark.java            | 151 [32m++++[m
+ src/test/java/io/nolimit/TrainerApiTest.java       |  39 [32m+[m
+ src/test/java/io/nolimit/WorkLimitTest.java        |  39 [32m+[m
+ 68 files changed, 5325 insertions(+), 336 deletions(-)
